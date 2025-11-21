@@ -268,7 +268,8 @@ func (cmd *baseCmd) readRawReply(rd *proto.Reader) (err error) {
 type Cmd struct {
 	baseCmd
 
-	val interface{}
+	val      interface{}
+	respType byte
 }
 
 func NewCmd(ctx context.Context, args ...interface{}) *Cmd {
@@ -543,7 +544,17 @@ func (cmd *Cmd) BoolSlice() ([]bool, error) {
 	return bools, nil
 }
 
+func (cmd *Cmd) RESPType() byte {
+	return cmd.respType
+}
+
 func (cmd *Cmd) readReply(rd *proto.Reader) (err error) {
+
+	b, err := rd.Peek(1)
+	if err != nil {
+		return err
+	}
+	cmd.respType = b[0]
 	cmd.val, err = rd.ReadReply()
 	return err
 }
